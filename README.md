@@ -1,35 +1,87 @@
-# PixelManager + Z-DRT
+# Z-DRT w/PM-EX
 
-An extended OCIO configuration based on the official [PixelManager v.2.0-RC6 release](https://github.com/Joegenco/PixelManager/tree/v.2.0-RC6), commit `d3ca750dc964ec75e66d9b213b1a251e94f300b4`. RC6 is the starting point for this fork rather than the current upstream `master` branch.
+**Z-DRT w/PM-EX** (Z-DRT with PixelManager Extended) adds Zircron45's Z-DRT as an OCIO display view to an extended PixelManager configuration updated for current Blender. Release folders and archives use the file-safe name `Z-DRT-w-PM-EX`.
+
+This fork starts from the official [PixelManager v.2.0-RC6 release](https://github.com/Joegenco/PixelManager/tree/v.2.0-RC6), commit `d3ca750dc964ec75e66d9b213b1a251e94f300b4`, rather than upstream `master`. Earlier development builds used the label "PixelManager-v.2.0-RC6 + Z-DRT"; that name is retired.
 
 **Z-DRT's Blender compositor and original transform were created by [Zircron45](https://github.com/Zircron45). [Fibly](https://github.com/Fibly) converted that compositor into an OCIO transform and integrated it into this PixelManager fork.**
 
-The project adds Z-DRT and other transforms absent from RC6, updates selected existing transforms, and prepares separate legacy and modern OCIO editions.
+The project adds Z-DRT and other transforms absent from RC6, updates selected existing transforms, and ships separate legacy and modern OCIO editions.
 
-**Release packages are in preparation.** Neither edition has been uploaded or published. The repository's runtime files currently contain the RC6 baseline; the additions described below are being prepared for the finished packages. Downloads will appear under [GitHub Releases](https://github.com/Fibly/PixelManager-Z-DRT/releases).
+**v1.0.0-beta is the first release.** It is a public beta: the Z-DRT view is far closer to Zircron45's compositor than earlier development builds, but it does not yet pass every acceptance check this project set for itself (see [Known limitations](#known-limitations-v100-beta)). Download it from [GitHub Releases](https://github.com/Fibly/Z-DRT-w-PM-EX/releases). The repository's runtime files still contain the RC6 baseline; the release archives contain the complete configs.
 
-- [Planned editions and additions](#planned-editions-and-additions)
+- [Editions and additions](#editions-and-additions)
+- [Unclamped display](#unclamped-display)
+- [Blender versions and the compositor clamp](#blender-versions-and-the-compositor-clamp)
+- [Known limitations (v1.0.0-beta)](#known-limitations-v100-beta)
 - [Creation process](#creation-process)
 - [Development tools and commands](#development-tools-and-commands)
 - [Credits and transform sources](#credits-and-transform-sources)
 - [Software and reference resources](#software-and-reference-resources)
 
-## Planned editions and additions
+## Editions and additions
 
-| Edition | Intended hosts | Configuration |
-|---|---|---|
-| **Legacy compatibility** | Applications using older OCIO 2.x libraries | Profile 2.0, with the extended transform collection expressed using compatible OCIO operators. |
-| **Blender 5.2 / modern OCIO** | Blender 5.2 and other hosts using OCIO 2.5 or newer | Profile 2.5, with native output transforms, display integration, and HDR-related metadata. |
+| Archive | Config | Intended hosts | Configuration |
+|---|---|---|---|
+| `Z-DRT-w-PM-EX-v1.0.0-beta-legacy.zip` | `config.ocio` (profile 2.0) | Applications using older OCIO 2.x libraries (OCIO 2.1 or newer), including Blender 4.2 to 5.0 | The extended transform collection expressed using compatible OCIO operators. |
+| `Z-DRT-w-PM-EX-v1.0.0-beta-modern.zip` | `config.ocio` (profile 2.5) | Blender 5.1 and 5.2 and other hosts using OCIO 2.5 or newer | Native output transforms, display integration, and HDR-related metadata. |
 
-The development configs are named `config.ocio` and `config_v2.5.ocio`. Choose an edition according to the OCIO version supported by the application. The final archives and their release notes will identify their supported configurations and included assets.
+Choose the edition that matches your application's OCIO version. Each archive contains one config named `config.ocio` so Blender can load it directly, along with every LUT folder it needs. Keep the folder together: the config finds its LUTs through relative paths. A host with an older OCIO library refuses the modern config with a version message; it does not crash. In this repository's build output, the modern config is named `config_v2.5.ocio`.
 
-The additions and updates being prepared include:
+The additions and updates include:
 
-- **Z-DRT**, converted from Zircron45's compositor into an OCIO display view. The current reference targets the sRGB display and its pure gamma-2.2 encoding; it is not an HDR or P3 Z-DRT reference.
+- **Z-DRT**, converted from Zircron45's compositor into an OCIO display view on the sRGB display. It rebuilds the graph's clamped HueSat stage with exact OCIO operators and a 121³ saturation LUT, then forms the image with a 127³ LUT. It targets the sRGB display and its pure gamma-2.2 encoding; it is not an HDR or P3 Z-DRT reference.
+- **Unclamped display**, with **Z-DRT Unclamped** and **Raw Unclamped** views for HDR and wide-gamut monitors (see below).
 - **flim 1.2.0**, including **flim (nostalgia)** alongside the default and silver views.
 - **Native ACES 2.0 output transforms** in the modern edition. The existing Resolve-baked **ACES 2** views remain distinct.
 - Blender integration through matched color-space identifiers, encoding metadata, and modern display/view separation.
 - Selected fixes to Khronos Neutral on sRGB and AgX Kraken view routing, plus corrected Sony s709 naming. These changes are applied individually to the RC6 base.
+
+## Unclamped display
+
+For strongly saturated, out-of-gamut colors, the Z-DRT graph produces negative channel values. The standard **sRGB → Z-DRT** view clamps the image to 0..1, as an SDR display requires. The **Unclamped** display preserves those values:
+
+| Display → view | Output |
+|---|---|
+| **Unclamped → Z-DRT Unclamped** | The Z-DRT image without the final 0..1 clamp. Out-of-gamut values stay negative, using a sign-preserving 2.2 encoding. Clipped to 0..1, it is identical to the standard Z-DRT view. |
+| **Unclamped → Raw Unclamped** | The data passed to the screen unchanged, with no transform or clamp. |
+
+Both color spaces are flagged `hdr-video`, so Blender 5.2 and later draw them into a float buffer instead of clamping them. Negative values are visible only on an HDR or wide-gamut display with Windows HDR turned on. When Blender's Color Management panel reports **HDR display not supported**, the viewport is clamped to 0..1 regardless of the view. Saved files and the compositor are not affected by either display.
+
+**Why the unclamped view needs its own transform.** An earlier testing build reused the standard Z-DRT transform for "Z-DRT Unclamped" and changed only the color-space flag. Its single LUT stored display values already clipped to 0..1 during fitting, so most negatives were gone before Blender received them. The flag cannot restore them.
+
+The current construction keeps the graph's signed output inside its LUT and clamps only in the final operators. The unclamped view omits that clamp.
+
+Measured on the development color sets, negative channels match the original graph's out-of-gamut values: 0.81% of channels in both, with a mean error of 0.4 code values on the affected pixels.
+
+## Blender versions and the compositor clamp
+
+Zircron45 built the Z-DRT graph in **Blender 5.1** because **Blender 5.2's compositor clamps values the graph relies on**, changing its output. The unclamped 5.1 compositor is the source of truth for the OCIO view.
+
+- **Reference values:** all reference values used to build and check Z-DRT come from the official **Blender 5.1.2** build `ec6e62d40fa9`, with the compositor running on GPU at full precision. Blender 5.2 data was not used as reference truth.
+- **Comparing against the original compositor:** open Zircron45's `.blend` in **Blender 5.1.x**. Under 5.2, differences can come from the compositor clamp rather than the OCIO view.
+- **Using the Z-DRT view:** as an OCIO transform, the view is unaffected by the compositor clamp. It renders the unclamped 5.1 result in any host that loads the config.
+
+| Blender | Status for Z-DRT |
+|---|---|
+| 5.1.0, 5.1.2 | Unclamped compositor; 5.1.2 is the pinned reference. The view draws and passes its checks. |
+| 5.2.3 LTS | Usable. The previous PixelManager-based Z-DRT build drew and passed the native GPU checks here; v1.0.0-beta's GPU checks were run on 5.1.2. |
+| 5.2.0 beta `30341a1f775f` | **Avoid.** It crashes inside OpenColorIO when drawing Z-DRT; 5.2.3 does not. |
+
+On development test colours, the 5.1.2 and 5.2.3 compositors differed by at most 0.004 ten-bit code values, so those inputs did not trigger the clamp. References remain pinned to 5.1.2 so other inputs cannot introduce the clamp into the reference data.
+
+## Known limitations (v1.0.0-beta)
+
+The Z-DRT view was checked against Blender 5.1.2's compositor on 24 development color sets (about 5 million colors), with frozen acceptance gates set before the work began. It passes black, gray, both-edition agreement, other-view preservation, and the per-set mean and p99 limits. It is more accurate than the previous single-LUT build on almost every set. Four gates are still missed, each by a small margin:
+
+| Check | Result | Limit |
+|---|---|---|
+| Rows more than 10 code values worse than the previous build | About 10 bright, saturated colors (worst 12.6) in two of 24 sets | Effectively none |
+| Hue-wrap seam probe | 0.23 code values; the wrap itself is continuous (0.0 between faces) | 0.1 |
+| GPU versus CPU, worst pixel | 2.4 (compositor) and 2.7 (OCIO shader) code values, on a few strongly out-of-gamut colors with a near-zero channel | 1.0 |
+| OCIO 2.1 and 2.2 versus 2.5 | Up to 0.11 code values; OCIO 2.3 to 2.6 match exactly | 0.01 |
+
+These differences are small but measurable; report anything visible. A future release aims to remove them.
 
 ## Creation process
 
@@ -38,14 +90,14 @@ Z-DRT's appearance comes from Zircron45's Blender compositor. The conversion sam
 1. **Pin the inputs.** Start from PixelManager's RC6 tag, Zircron45's source `.blend`, the exact OCIO configuration expected by that graph, the flim 1.2.0 assets, and Blender's bundled color-management data. Record the source hashes, Blender build, OCIO version, and parameters used for a build.
 2. **Inspect the compositor.** Follow the active output path and check the working space and view settings. The bake requires a per-pixel color function: blur, glare, and other operations that depend on neighboring pixels cannot be represented by a single RGB LUT. Unexpected exposure, gamma, looks, curves, missing color spaces, and unsupported active spatial nodes are rejected.
 3. **Evaluate the original graph.** Feed known float RGB values through Blender's compositor and record float EXR results. The development workflow uses full-precision evaluation, identity calibration, and checks for non-finite values. Reference evaluation and the final OCIO processor are separate paths.
-4. **Choose sampling coordinates.** The current development reference uses an 89 x 89 x 89 lattice. Coordinates pass through AP0, a reversible 20% desaturation matrix, a base-2 log shaper with a linear toe through zero, normalization and a supported-range clamp, then HSV. Samples are mapped back through the inverse coordinate mapping before evaluating the graph. These operations organize the sampling domain; the table accounts for that mapping.
-5. **Fit the LUT.** Regularized least squares adjusts lattice values to reduce error between sample points under tetrahedral interpolation. Neutral and black constraints preserve those reference values, and the two hue-wrap faces are tied together. This is numerical fitting, not neural-network training. The current reference stores final gamma-2.2 display values for sRGB primaries; that encoding is different from the piecewise IEC sRGB curve.
-6. **Build the two configs.** Construct a clean legacy config from RC6, apply the selected additions and fixes, then install the Z-DRT view, shaper, LUT, and manifest. Generate the modern config from that completed legacy config, adding native OCIO 2.5 identifiers, display/view structure, and native ACES 2.0 outputs.
-7. **Validate the packaged result.** Compare the actual OCIO processor against the compositor on held-out colors and images. Check black, neutrals, saturated colors, zero crossings, and the hue wrap; record average, percentile, and worst-case errors. Compare existing PixelManager views and test the relevant OCIO versions. Actual CPU, GPU, viewport, and host checks are recorded separately; loading a config or generating a shader does not establish every runtime result.
-8. **Assemble a release.** Package each config with all of its required assets and notices. Record source and output hashes, lattice/shaper settings, tool versions, and validation results in the release manifest and notes. Experimental candidates remain separate until accepted. The final release folder is still being prepared.
+4. **Find the graph's structure.** The output depends on the input only through the graph's clamped HueSat stage. That clamp creates a sharp crease. A single 3D LUT indexed on the input interpolates across the crease, causing large errors near saturated and out-of-gamut colors.
+5. **Rebuild the clamp exactly.** Compute the HueSat stage with OCIO operators: a matrix, RGB-to-HSV, a 121³ saturation-only LUT, HSV-to-RGB, and an exact Range clamp. The LUT rescales saturation using values sampled from the graph, not fitted. Its hue and value outputs pass through as exact half-float values. Its axes are shaped to keep near-black noise and the extended-HSV corner resolvable.
+6. **Form the image with a second LUT.** Use a 127³ LUT, indexed on HSV of the graph's own Log5 stage, to map the clamped HueSat result to the display. Clamped channels lie exactly on a lattice face, and hue sectors lie on lattice nodes. The LUT stores the graph's signed display-linear output in a moncurve encoding. Keep the final clamp as a separate operator so the Unclamped view can omit it.
+7. **Fit the second LUT.** Refine the sampled values with regularized least squares under tetrahedral interpolation. Use Blender 5.1.2 training colors, never the evaluation sets. Reweighting protects colors that would otherwise get worse than the previous build or the sampled values. Pin black, and tie the hue-wrap faces and the neutral axis. This is numerical fitting, not neural-network training.
+8. **Build and validate the configs.** Use OCIO itself to serialize the same Z-DRT and Unclamped definitions into the legacy and modern configs. Score the packaged result against the compositor with real OCIO processors on 24 development color sets. Check it on Blender 5.1.2's GPU through both the compositor and the OCIO shader, with half-float LUT textures. Check loading under OCIO 2.1 to 2.6 according to each edition's supported versions, and compare other views with the base package.
+9. **Assemble the release.** Archive each edition with all of its assets. Record source and output hashes, LUT settings, and node provenance in `Z-DRT.manifest.json`.
 
-The `.cube` is only one part of Z-DRT. It needs its matching OCIO shaper, color-space definitions, and output encoding; loading it as an ordinary scene-linear cube gives a different result. A finite LUT is an approximation, and a lower average error alone does not establish that rare artifacts are acceptable.
-
+The two `.cube` files require their matching OCIO operators and color-space definitions. Loading either file as an ordinary scene-linear cube gives a meaningless result. A finite LUT is an approximation, and a lower average error alone does not show that rare artifacts are acceptable.
 Development and review of the conversion tooling have used AI assistance. The bake itself runs locally through Blender, OpenColorIO, and numerical fitting, without calling a generative AI service. This tooling assistance is separate from Zircron45's compositor authorship and Fibly's conversion work.
 
 ## Development tools and commands
@@ -57,7 +109,11 @@ These tools currently exist in the development workspace. They and Zircron45's s
 | `tools/pixelmanager_build.py` | Build the RC6-based legacy config and generate the modern config. |
 | `tools/zdrt_blender_worker.py` | Inspect and evaluate the original Blender compositor. |
 | `tools/zdrt_lattice.py` | Sampling coordinates, tetrahedral interpolation, constraints, and numerical fitting. |
-| `tools/zdrt_pipeline.py` | Bake, install, and validate the Z-DRT package. |
+| `tools/zdrt_pipeline.py` | Bake, install, and validate the earlier single-LUT Z-DRT package. |
+| `tools/zdrt_graph_model.py` | NumPy model of the compositor graph, used for node targets and diagnostics. |
+| `tools/zdrt_xprefix.py` | The v1.0 construction: LUT nodes, fitting, screening, staging and scoring of the two-LUT Z-DRT and its Unclamped view. |
+| `tools/zdrt_release_qualify.py` | OCIO 2.1 to 2.6 compatibility, other-view preservation and native GPU checks of a staged package. |
+| `tools/zdrt_build_release.py` | Assemble the legacy and modern release archives with SHA-256 sums, then verify the extracted archives under OCIO 2.1 to 2.6. |
 | `tools/pixelmanager_verify.py` | Compare actual display/view outputs between configs. |
 | `tools/zdrt_ocio_compat.py` | Check config loading, processors, and GPU shader generation across OCIO versions. |
 
@@ -68,21 +124,15 @@ The command outline below uses the development tools. Set `$BlenderPython` to th
   --rc6-zip $RC6Archive --flim $FlimAssets `
   --blender-config $BlenderConfig --out $PackageDir
 
-& $BlenderPython -I tools/zdrt_pipeline.py bake `
-  --blend $SourceBlend --oracle-config $ReferenceConfig `
-  --work $WorkDir --sizes 89 --blender $BlenderExe
+& $BlenderPython -I tools/zdrt_xprefix.py nodes --work $WorkDir `
+  --na 121 --a-sbreak 1.9 --a-tau 0 --g0 0.015625 --b-log-min -12 --vb-max 16
 
-& $BlenderPython -I tools/zdrt_pipeline.py package `
-  --work $WorkDir --size 89 --config "$PackageDir/config.ocio"
+& $BlenderPython -I tools/zdrt_xprefix.py fit   --work $WorkDir
+& $BlenderPython -I tools/zdrt_xprefix.py stage --work $WorkDir --unclamped
+& $BlenderPython -I tools/zdrt_xprefix.py score --work $WorkDir
 
-& $BlenderPython -I tools/pixelmanager_build.py modern `
-  --package $PackageDir --blender-config $BlenderConfig
-
-& $BlenderPython -I tools/zdrt_pipeline.py validate `
-  --work $WorkDir --config "$PackageDir/config.ocio" --blender $BlenderExe
-
-& $BlenderPython -I tools/zdrt_pipeline.py validate `
-  --work $WorkDir --config "$PackageDir/config_v2.5.ocio" --blender $BlenderExe
+py -3.10 tools/zdrt_build_release.py build  --stage <staged package> --version v1.0.0-beta
+py -3.10 tools/zdrt_build_release.py verify --stage <staged package> --version v1.0.0-beta
 ```
 
 The bake is a substantial numerical job. These commands describe the current development workflow; this README update does not represent a new bake, a finalized release, or acceptance of experimental candidates. Final release records will identify the exact source and parameter set used.
