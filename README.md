@@ -8,7 +8,7 @@ Use [Zircron45’s](https://github.com/Zircron45) Z-DRT compositor look as a vie
 
 | Blender | Other hosts | Download |
 |---|---|---|
-| 5.1 or 5.2 | OCIO 2.5 or newer | [Modern ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-modern.zip) |
+| 5.1, 5.2, or 5.3 | OCIO 2.5 or newer | [Modern ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-modern.zip) |
 | 4.2 through 5.0 | OCIO 2.1 through 2.4 | [Legacy ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-legacy.zip) |
 
 [Release notes](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/tag/v1.1.0-RC1) · [SHA-256 checksums](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/SHA256SUMS.txt) · [Previous beta](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/tag/v1.0.0-beta)
@@ -70,7 +70,7 @@ The revised graph bypasses the earlier saturation stage. RC1 samples signed valu
 
 - **Reference** — Blender 5.1.2 build `ec6e62d40fa9`, GPU compositor at full precision. Use this build for comparisons because compositor clamping can vary across versions.
 - **Edition agreement** — Modern and Legacy matched bit-for-bit on 4,976,585 development colors for both Z-DRT views. Only those two views changed from the beta across 190 Legacy and 195 Modern display/view pairs.
-- **Runtime checks** — Both editions passed the compositor and shader checks in Blender 5.1.2 on an RTX 3090. Modern also passed in Blender 5.2.3. The older Blender 5.2.0 beta build `30341a1f775f` had a known drawing crash. Use 5.2.3 for the 5.2 series.
+- **Runtime checks** — Both editions passed the compositor and shader checks in Blender 5.1.2 on an RTX 3090. Modern also passed in Blender 5.2.3, 5.3.0, and 5.3.1. The older Blender 5.2.0 beta build `30341a1f775f` had a known drawing crash. Use 5.2.3 for the 5.2 series.
 - **Compatibility** — Legacy uses OCIO profile 2.0 and loaded in OCIO 2.1 through 2.6. Modern uses profile 2.5 and loaded in 2.5 and 2.6. Older libraries rejected Modern as expected.
 - **Provenance** — Each archive includes `Z-DRT.manifest.json` with source and LUT hashes, build settings and the Blender version. The original Blender file and development tools are kept separately. [Earlier build notes](https://github.com/Fibly/Z-DRT-w-PM-EX/blob/ed4fcac6f32e00f1bdcb3a880e9f9112ca235fae/README.md#development-tools-and-commands) describe the beta workflow.
 
