@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare sRGB views · Z-DRT</title>
+<style>
+*{box-sizing:border-box}body{background:#101217;color:#edf1f7;color-scheme:dark;margin:0;font:16px/1.4 system-ui}
+main{max-width:1760px;margin:auto;padding:clamp(12px,2.4vw,40px)}
+header,.tools,.modes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}
+h1{font-size:clamp(21px,2vw,30px);margin:0;font-weight:600;letter-spacing:-.03em}
+select,button{min-height:42px;padding:7px 12px;font:inherit;border:1px solid #444c59;background:#1b2029;border-radius:7px;cursor:pointer}
+select:hover,button:hover{border-color:#b4bfce}
+button[aria-pressed=true]{background:#e0eaff;color:#12243e;border-color:#e0eaff}
+:focus-visible{outline:3px solid #85c6ff;outline-offset:3px}
+.pickers{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin-bottom:14px}
+label,small{color:#bbc5d3;font-size:14px}label select{width:100%;font-size:16px;color:#fff;font-weight:600;display:block;margin-top:5px;text-overflow:ellipsis}
+.tools{margin:16px 0;justify-content:space-between}
+#stage{display:grid;grid-template-columns:1fr 1fr;gap:2px;position:relative;background:#47505d}
+canvas{width:100%;height:auto;display:block;background:#101217;min-width:0}
+#stage.wipe{display:block;cursor:ew-resize;touch-action:pan-y}
+.wipe #left{position:absolute;top:0;left:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.wipe:after{content:'';position:absolute;top:0;bottom:0;left:var(--cut);width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 4px black;pointer-events:none}
+input{width:100%;accent-color:#aaceff;margin:14px 0;height:26px}
+#status{color:#cad4df;min-height:1.4em;font-size:14px}
+@media(max-width:680px){.pickers{gap:6px}button,select,label select{font-size:14px;padding:6px}.tools{justify-content:start}header{gap:14px;margin-bottom:12px}.modes{gap:4px}#part{max-width:100%}}
+@media(max-width:580px){.pickers{grid-template-columns:minmax(0,1fr) auto;align-items:center}.pickers label{grid-column:1;display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center}.pickers select{margin:0}#swap{grid-column:2;grid-row:1/3;font-size:20px}}
+</style>
+<main>
+<header><h1>Compare sRGB views</h1><div class="modes"><button id="pair" aria-pressed="true">Side by side</button><button id="wipe" aria-pressed="false">Split view</button></div></header>
+<div class="pickers">
+<label>Left<select id="a"></select></label>
+<button id="swap" aria-label="Swap views" title="Swap views">⇄</button>
+<label>Right<select id="b"></select></label>
+</div>
+<div class="tools">
+<select aria-label="Test region" id="part"><option>Full chart</option><option>Red to mint</option><option>Cyan to rose</option><option>Rec.709 sweep</option><option>Rec.2020 sweep</option><option>Saturation</option><option>Gray steps and ramp</option></select>
+<button id="reset">Reset</button>
+</div>
+<div id="stage" style="--cut:50%"><canvas id="left"></canvas><canvas id="right"></canvas></div>
+<input type="range" id="cut" min="0" max="100" value="50" aria-label="Split position" hidden>
+<p id="status" role="status"></p>
+<small>RC1 Modern · sRGB display · 0 EV and +2 EV spheres · Sweep range −6 to +8 EV</small>
+</main>
+<script>
+const names=["Standard", "AgX", "AgX Kraken", "AgX Kraken 800T", "AgX-Resolve Default", "AgX-Resolve Bombastic", "AgX NR2383", "AgX SB2383", "flim (default)", "flim (silver)", "flim (nostalgia)", "JP2499DRT", "Filmic", "Z-DRT", "TCAMv2", "TCAMv3", "OpenDRT Default", "OpenDRT Colorful", "OpenDRT Umbra", "JzDT", "ACES", "ACES GamutComp", "ACES 2", "ACES 2.0", "UnrealEngine", "Khronos Neutral", "ARRI K1S1", "ARRI ALF2", "ARRI Reveal", "RED IPP2", "Sony s709", "Blackmagic Extended Video", "Canon 201911", "False Color", "None"];
+const $=id=>document.getElementById(id);
+const a=$('a'),b=$('b'),part=$('part'),stage=$('stage'),cut=$('cut');
+const boxes=[[0,0,1920,1360],[176,70,852,345],[1028,70,852,345],[176,430,1704,266],[176,718,1704,266],[176,1056,1704,104],[176,1163,1704,167]];
+for(const field of [a,b]) names.forEach((name,i)=>field.add(new Option(name,i)));
+let seq=0;
+async function render(){
+ const id=++seq;
+ const [x,y,w,h]=boxes[part.selectedIndex];
+ $('status').textContent='Loading views…';
+ stage.style.visibility='hidden';
+ try{
+  const images=await Promise.all([a,b].map(async field=>{
+   const img=new Image();
+   img.src='gallery/'+String(field.selectedIndex+1).padStart(2,'0')+'.webp';
+   await img.decode();
+   return img;
+  }));
+  if(id!==seq)return;
+  [$('left'),$('right')].forEach((canvas,i)=>{
+   canvas.width=w;canvas.height=h;
+   canvas.getContext('2d').drawImage(images[i],x,y,w,h,0,0,w,h);
+   canvas.setAttribute('aria-label',names[[a,b][i].selectedIndex]+' · '+part.value);
+  });
+  stage.style.visibility='visible';
+  hint();
+ }catch(e){
+  if(id===seq)$('status').textContent='Could not load the selected views. Reload the page or select another view. For offline use, keep index.html beside the gallery folder.';
+ }
+}
+function hint(){
+ if(stage.style.visibility==='hidden')return;
+ $('status').textContent=a.value===b.value?'Both sides show the same view.':cut.hidden?'Choose a test region to see matching details at a larger size.':'Drag across the image or use the slider to move the divider.';
+}
+function mode(split){
+ stage.classList.toggle('wipe',split);cut.hidden=!split;
+ $('wipe').setAttribute('aria-pressed',split);$('pair').setAttribute('aria-pressed',!split);hint();
+}
+function position(){stage.style.setProperty('--cut',cut.value+'%')}
+function drag(e){
+ if(cut.hidden)return;
+ const r=stage.getBoundingClientRect();
+ cut.value=100*(e.clientX-r.left)/r.width;position();
+}
+stage.onpointerdown=e=>{if(!cut.hidden){stage.setPointerCapture(e.pointerId);drag(e)}};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+cut.oninput=position;
+$('pair').onclick=()=>mode(false);$('wipe').onclick=()=>mode(true);
+$('swap').onclick=()=>{[a.value,b.value]=[b.value,a.value];render()};
+for(const field of [a,b,part])field.onchange=render;
+function reset(){a.value=1;b.value=13;part.selectedIndex=0;cut.value=50;position();mode(false);render()}
+$('reset').onclick=reset;reset();
+</script>
+</html>
