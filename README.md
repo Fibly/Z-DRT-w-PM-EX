@@ -1,28 +1,258 @@
 # Z-DRT w/PM-EX
 
-Use [Zircron45’s](https://github.com/Zircron45) Z-DRT compositor look as a view in Blender or another OpenColorIO application. [Fibly](https://github.com/Fibly) converted the look to OCIO and integrated it into PixelManager Extended.
+Use [Zircron45’s Z-DRT](https://github.com/Zircron45) as a display view in applications that support custom OpenColorIO configs. [Fibly](https://github.com/Fibly) converted the original compositor to OCIO and integrated it into PixelManager Extended.
 
-## Download v1.1.0-RC1
+**[Open the interactive viewer](https://fibly.github.io/Z-DRT-w-PM-EX/)** · [Download RC1](#download-rc1) · [Static gallery](#compare-all-35-views) · [Setup](#setup) · [Reference accuracy](#reference-accuracy)
 
-**Release candidate 1** uses Zircron45’s revised saturation setup. Both editions give the same Z-DRT image. Choose by application version.
+| AgX | Z-DRT |
+|:---:|:---:|
+| [![AgX](docs/gallery/02.webp)](docs/gallery/02.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
 
-| Blender | Other hosts | Download |
+[Download the scene-linear EXR](images/scene-linear.exr) · [Standard](docs/gallery/01.webp) · [AgX](docs/gallery/02.webp) · [ACES 2.0](docs/gallery/24.webp) · [Z-DRT](docs/gallery/14.webp)
+
+## Download RC1
+
+**v1.1.0-RC1** uses Zircron45’s revised saturation setup. Choose the ZIP by the OpenColorIO version your application uses. Both editions include the same Z-DRT views.
+
+| Host OCIO version | Download | Config profile |
 |---|---|---|
-| 5.1, 5.2, or 5.3 | OCIO 2.5 or newer | [Modern ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-modern.zip) |
-| 4.2 through 5.0 | OCIO 2.1 through 2.4 | [Legacy ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-legacy.zip) |
+| 2.5 or newer | [Modern ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-modern.zip) | 2.5 |
+| 2.1 through 2.4 | [Legacy ZIP](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/Z-DRT-w-PM-EX-v1.1.0-RC1-legacy.zip) | 2.0 |
 
 [Release notes](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/tag/v1.1.0-RC1) · [SHA-256 checksums](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/download/v1.1.0-RC1/SHA256SUMS.txt) · [Previous beta](https://github.com/Fibly/Z-DRT-w-PM-EX/releases/tag/v1.0.0-beta)
 
 Use one of the two ZIPs above. GitHub’s automatic source archives contain the PixelManager baseline and omit the complete Z-DRT setup.
 
-## Set up Blender
+## Compare all 35 views
 
-1. Extract the ZIP into its own folder. Keep `config.ocio` and the LUT folders together.
-2. Point Blender at the extracted `config.ocio` before starting it. The Windows example below applies only to Blender launched from that PowerShell window.
-3. Open **Render Properties → Color Management**. Set **Display Device** to **sRGB** and **View Transform** to **Z-DRT**. If you already use the original Z-DRT compositor group, bypass it to avoid applying the look twice.
+**[Compare any two views in your browser](https://fibly.github.io/Z-DRT-w-PM-EX/)**. Pick a view for each side, then choose a test region for a closer look. Use **Split view** to drag a divider across the same pixels.
+
+The gallery below keeps Z-DRT on the right. Open a group to see more comparisons or select an image for full resolution. For offline use, open `docs/index.html` with the `gallery` folder beside it.
+
+| Standard | Z-DRT |
+|:---:|:---:|
+| [![Standard](docs/gallery/01.webp)](docs/gallery/01.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| AgX | Z-DRT |
+|:---:|:---:|
+| [![AgX](docs/gallery/02.webp)](docs/gallery/02.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| ACES 2.0 | Z-DRT |
+|:---:|:---:|
+| [![ACES 2.0](docs/gallery/24.webp)](docs/gallery/24.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
 
 <details>
-<summary>Launch Blender with the config on Windows</summary>
+<summary>AgX variants</summary>
+
+| AgX Kraken | Z-DRT |
+|:---:|:---:|
+| [![AgX Kraken](docs/gallery/03.webp)](docs/gallery/03.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| AgX Kraken 800T | Z-DRT |
+|:---:|:---:|
+| [![AgX Kraken 800T](docs/gallery/04.webp)](docs/gallery/04.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| AgX-Resolve Default | Z-DRT |
+|:---:|:---:|
+| [![AgX-Resolve Default](docs/gallery/05.webp)](docs/gallery/05.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| AgX-Resolve Bombastic | Z-DRT |
+|:---:|:---:|
+| [![AgX-Resolve Bombastic](docs/gallery/06.webp)](docs/gallery/06.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| AgX NR2383 | Z-DRT |
+|:---:|:---:|
+| [![AgX NR2383](docs/gallery/07.webp)](docs/gallery/07.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| AgX SB2383 | Z-DRT |
+|:---:|:---:|
+| [![AgX SB2383](docs/gallery/08.webp)](docs/gallery/08.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+<details>
+<summary>flim, JP2499DRT and Filmic</summary>
+
+| flim (default) | Z-DRT |
+|:---:|:---:|
+| [![flim (default)](docs/gallery/09.webp)](docs/gallery/09.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| flim (silver) | Z-DRT |
+|:---:|:---:|
+| [![flim (silver)](docs/gallery/10.webp)](docs/gallery/10.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| flim (nostalgia) | Z-DRT |
+|:---:|:---:|
+| [![flim (nostalgia)](docs/gallery/11.webp)](docs/gallery/11.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| JP2499DRT | Z-DRT |
+|:---:|:---:|
+| [![JP2499DRT](docs/gallery/12.webp)](docs/gallery/12.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| Filmic | Z-DRT |
+|:---:|:---:|
+| [![Filmic](docs/gallery/13.webp)](docs/gallery/13.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+<details>
+<summary>TCAM, OpenDRT and JzDT</summary>
+
+| TCAMv2 | Z-DRT |
+|:---:|:---:|
+| [![TCAMv2](docs/gallery/15.webp)](docs/gallery/15.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| TCAMv3 | Z-DRT |
+|:---:|:---:|
+| [![TCAMv3](docs/gallery/16.webp)](docs/gallery/16.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| OpenDRT Default | Z-DRT |
+|:---:|:---:|
+| [![OpenDRT Default](docs/gallery/17.webp)](docs/gallery/17.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| OpenDRT Colorful | Z-DRT |
+|:---:|:---:|
+| [![OpenDRT Colorful](docs/gallery/18.webp)](docs/gallery/18.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| OpenDRT Umbra | Z-DRT |
+|:---:|:---:|
+| [![OpenDRT Umbra](docs/gallery/19.webp)](docs/gallery/19.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| JzDT | Z-DRT |
+|:---:|:---:|
+| [![JzDT](docs/gallery/20.webp)](docs/gallery/20.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+<details>
+<summary>ACES, ACES GamutComp and Resolve-baked ACES 2</summary>
+
+| ACES | Z-DRT |
+|:---:|:---:|
+| [![ACES](docs/gallery/21.webp)](docs/gallery/21.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| ACES GamutComp | Z-DRT |
+|:---:|:---:|
+| [![ACES GamutComp](docs/gallery/22.webp)](docs/gallery/22.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| ACES 2 | Z-DRT |
+|:---:|:---:|
+| [![ACES 2](docs/gallery/23.webp)](docs/gallery/23.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+<details>
+<summary>UnrealEngine and Khronos Neutral</summary>
+
+| UnrealEngine | Z-DRT |
+|:---:|:---:|
+| [![UnrealEngine](docs/gallery/25.webp)](docs/gallery/25.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| Khronos Neutral | Z-DRT |
+|:---:|:---:|
+| [![Khronos Neutral](docs/gallery/26.webp)](docs/gallery/26.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+<details>
+<summary>ARRI, RED, Sony, Blackmagic and Canon</summary>
+
+| ARRI K1S1 | Z-DRT |
+|:---:|:---:|
+| [![ARRI K1S1](docs/gallery/27.webp)](docs/gallery/27.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| ARRI ALF2 | Z-DRT |
+|:---:|:---:|
+| [![ARRI ALF2](docs/gallery/28.webp)](docs/gallery/28.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| ARRI Reveal | Z-DRT |
+|:---:|:---:|
+| [![ARRI Reveal](docs/gallery/29.webp)](docs/gallery/29.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| RED IPP2 | Z-DRT |
+|:---:|:---:|
+| [![RED IPP2](docs/gallery/30.webp)](docs/gallery/30.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| Sony s709 | Z-DRT |
+|:---:|:---:|
+| [![Sony s709](docs/gallery/31.webp)](docs/gallery/31.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| Blackmagic Extended Video | Z-DRT |
+|:---:|:---:|
+| [![Blackmagic Extended Video](docs/gallery/32.webp)](docs/gallery/32.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| Canon 201911 | Z-DRT |
+|:---:|:---:|
+| [![Canon 201911](docs/gallery/33.webp)](docs/gallery/33.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+<details>
+<summary>Utility views · False Color and None</summary>
+
+| False Color | Z-DRT |
+|:---:|:---:|
+| [![False Color](docs/gallery/34.webp)](docs/gallery/34.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+| None | Z-DRT |
+|:---:|:---:|
+| [![None](docs/gallery/35.webp)](docs/gallery/35.webp) | [![Z-DRT](docs/gallery/14.webp)](docs/gallery/14.webp) |
+
+</details>
+
+### Reading the chart
+
+Each view uses the same 1920 × 1360 test image. To try it in your application, open the [32-bit float EXR](images/scene-linear.exr) as **Linear Rec.709**, choose **sRGB**, and start at **0 EV** with no extra look. Keep negative values intact. The labels are added only to the previews.
+
+| Test | What to look for |
+|---|---|
+| Twelve glossy spheres | The second row has four times the scene light. Compare the hue around the white reflections and watch for abrupt edges or a change of color as the surface brightens. |
+| Rec.709 and Rec.2020 | Follow one hue upward from −6 to +8 EV. Look for sudden color changes, flat patches or hard boundaries. The wider primaries in the lower panel stress out-of-gamut handling. |
+| Saturation | Each column fades from a pure Rec.2020 hue to the same neutral. Check whether a tint persists or the transition breaks into bands. |
+| Gray steps and ramp | Count the steps you can distinguish near black and white. Look for tints or stripes in the smooth ramp. The 0 EV patch is 18% gray. |
+
+### Where does an exposure change disappear?
+
+Pink marks samples that produce **the same 8-bit RGB triplet after a +⅛ EV increase**. Standard loses separation across broad highlight regions. The smaller marks near black show where the two exposures round to the same output. Clipping, tone compression and 8-bit rounding can all cause matches.
+
+![Four Rec.2020 sweeps beside maps of unchanged RGB values, with broad highlight plateaus in Standard and scattered shadow matches in the other views](images/detail.webp)
+
+The percentages cover 226,632 samples per view, taken from every other column of the Rec.2020 sweep. They describe this exposure test only. Use the EXR to check suspected banding at higher precision.
+
+[Compare all 35 hue sweeps](images/all-sweeps.webp) · [Read the gamut chart](#gamut-and-highlight-detail)
+
+### Gamut and highlight detail
+
+Each column runs through the full hue circle from left to right. Brightness rises from −6 EV at the bottom to +8 EV at the top. At 0 EV the largest RGB channel is 0.18. The right column uses the same RGB values interpreted as Linear Rec.2020 and converted to Linear Rec.709 before the view.
+
+Watch the yellow and cyan bands above +4 EV. Standard reaches flat patches of color. AgX and Z-DRT move toward white at different rates. Compare the two columns to see how each view handles the more saturated Rec.2020 inputs.
+
+![Four sRGB views across 14 stops, with Rec.709 on the left and Rec.2020 on the right](images/spectrum.png)
+
+<details>
+<summary>Why the two columns differ</summary>
+
+![CIE 1931 xy diagram showing the nested Rec.709, Display P3 and Rec.2020 triangles and shared D65 white point](images/gamuts.png)
+
+The corners of each triangle mark the red, green and blue primaries. A pure green RGB triplet lands at a different point in each space. Converting a Rec.2020 green to Linear Rec.709 can produce negative red and blue channels. This makes the right column a useful stress test for the view.
+
+These are SDR previews. They show how colors map into sRGB. They cannot reproduce the full Rec.2020 gamut, HDR brightness or negative output values.
+
+</details>
+
+**Test image and processing** · The scene uses twelve synthetic glossy spheres, evenly spaced RGB hues, and neutral patches. The spheres and saturation patches start in Linear Rec.2020. OpenColorIO converts them to Linear Rec.709 before storing the EXR, so some channels are negative. The gallery uses the RC1 Modern config with OpenColorIO 2.6. Each view is clipped to 0–1 for preview, rounded to 8 bits per channel and saved as lossless WebP.
+
+## Setup
+
+1. Extract the ZIP into its own folder. Keep `config.ocio` and the LUT folders together.
+2. Choose that file in your application’s OCIO settings. If the application reads the `OCIO` environment variable, set it to the full config path before launch.
+3. Check the input color space for each source. For a scene-linear Rec.709 EXR, select **Linear Rec.709**.
+4. Set the display to **sRGB** and the view to **Z-DRT**. Bypass any existing Z-DRT compositor group or output transform that would apply the look twice.
+
+<details>
+<summary>Blender setup and Windows launch example</summary>
+
+Use **Modern** for Blender 5.1, 5.2 and 5.3, or **Legacy** for 4.2 through 5.0. Open **Render Properties → Color Management** and select **sRGB** under **Display Device** and **Z-DRT** under **View Transform**.
 
 Adjust both paths to match your installation. This example uses Blender 5.1 and the Modern ZIP.
 
@@ -39,7 +269,9 @@ Launch Blender normally from outside that PowerShell window to return to your us
 
 **Reopening an older project?** RC1 replaces the existing Z-DRT views. Saturated highlights can change. Keep your previous config folder intact and switch back to it to reproduce older renders.
 
-## Which view should I use?
+## Displays and views
+
+In addition to sRGB, Modern includes **Display P3** (29 views), **Rec.1886** (28), **AdobeRGB** (27), **Rec.2020** (25), **Rec.2100PQ(1000)** (18), **Log** (11), **Camera Log** (20) and **Unclamped** (2). View availability varies by display.
 
 | Display → View | What it does |
 |---|---|
@@ -47,9 +279,9 @@ Launch Blender normally from outside that PowerShell window to return to your us
 | **Unclamped → Z-DRT Unclamped** | Preserves negative and above-white values through the final display encoding. Clamping the result to 0–1 gives the standard view. |
 | **Unclamped → Raw Unclamped** | Passes values through unchanged for inspection. |
 
-The monitor and display path can still clip the viewport. If Blender reports **HDR display not supported**, check the values in a float image before judging the unclamped output.
+The monitor and display path can still clip the viewport. Check the values in a float image before judging the unclamped output.
 
-## How close is RC1 to the original?
+## Reference accuracy
 
 We compared the sRGB view with `ZDRT PURE_NEWfixingsatclip1.blend` running in Blender 5.1.2 at full GPU precision. Across **8,121,051 finite pixels in four EXRs**, 97.42% matched all three RGB channels exactly after rounding to 8-bit. Only 179 pixels differed by more than one 8-bit step in any channel.
 
